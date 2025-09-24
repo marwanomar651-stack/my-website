@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ربط أوراق جوجل في شيت خارجي</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #1a73e8;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        h2 {
+            color: #1a73e8;
+            margin-top: 0;
+            border-bottom: 2px solid #1a73e8;
+            padding-bottom: 10px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        input[type="url"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        textarea {
+            min-height: 120px;
+            font-family: monospace;
+        }
+        button {
+            background-color: #1a73e8;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            margin: 20px auto;
+            width: 200px;
+        }
+        button:hover {
+            background-color: #0d62c9;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e8f0fe;
+            border-radius: 8px;
+            border-right: 5px solid #1a73e8;
+        }
+        .formula {
+            background-color: #f1f3f4;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .instructions {
+            background-color: #fff8e1;
+            padding: 15px;
+            border-radius: 8px;
+            border-right: 5px solid #ffc107;
+            margin-bottom: 20px;
+        }
+        .instructions h3 {
+            color: #ffa000;
+            margin-top: 0;
+        }
+        .sheet-url {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .sheet-url input {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        .remove-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 12px;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        .add-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 12px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ربط أوراق جوجل في شيت خارجي</h1>
+        
+        <div class="instructions">
+            <h3>كيفية استخدام الأداة:</h3>
+            <ol>
+                <li>أضف روابط أوراق جوجل التي تريد ربطها</li>
+                <li>اضغط على زر "إضافة ورقة أخرى" إذا كنت بحاجة إلى ربط أكثر من ورقة</li>
+                <li>الصق استعلام QUERY الذي تريد استخدامه (اختياري)</li>
+                <li>انقر على زر "إنشاء الصيغة"</li>
+                <li>انسخ الصيغة الناتجة والصقها في خلية في ورقة جوجل الخاصة بك</li>
+            </ol>
+        </div>
+
+        <div class="section">
+            <h2>إعداد أوراق جوجل</h2>
+            <div id="sheetUrls">
+                <div class="sheet-url">
+                    <input type="url" placeholder="https://docs.google.com/spreadsheets/d/..." class="sheet-url-input">
+                    <button class="remove-btn">إزالة</button>
+                </div>
+            </div>
+            <button class="add-btn" id="addSheetBtn">إضافة ورقة أخرى</button>
+        </div>
+
+        <div class="section">
+            <h2>استعلام QUERY</h2>
+            <label for="query">الصق استعلام QUERY هنا (اختياري):</label>
+            <textarea id="query" placeholder="استخدم A للإشارة إلى العمود الأول، B للعمود الثاني، وهكذا...">select A, sum(B) where A is not null group by A label A 'التصنيف', sum(B) 'الإجمالي'</textarea>
+        </div>
+
+        <button id="generateBtn">إنشاء الصيغة</button>
+
+        <div class="result" id="result" style="display: none;">
+            <h2>الصيغة الناتجة</h2>
+            <p>انسخ الصيغة التالية والصقها في خلية في ورقة جوجل:</p>
+            <div class="formula" id="formula"></div>
+            
+            <h3>تعليمات التنفيذ:</h3>
+            <ol>
+                <li>افتح ورقة جوجل التي تريد عرض البيانات فيها</li>
+                <li>انقر على الخلية حيث تريد عرض النتائج</li>
+                <li>الصق الصيغة التي تم إنشاؤها</li>
+                <li>اضغط على Enter</li>
+                <li>قد تطلب منك جوجل إذن الوصول إلى البيانات - قم بالموافقة على ذلك</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const addSheetBtn = document.getElementById('addSheetBtn');
+            const sheetUrlsContainer = document.getElementById('sheetUrls');
+            const generateBtn = document.getElementById('generateBtn');
+            const resultDiv = document.getElementById('result');
+            const formulaDiv = document.getElementById('formula');
+            const queryTextarea = document.getElementById('query');
+            
+            // إضافة ورقة جديدة
+            addSheetBtn.addEventListener('click', function() {
+                const newSheetUrl = document.createElement('div');
+                newSheetUrl.className = 'sheet-url';
+                newSheetUrl.innerHTML = `
+                    <input type="url" placeholder="https://docs.google.com/spreadsheets/d/..." class="sheet-url-input">
+                    <button class="remove-btn">إزالة</button>
+                `;
+                sheetUrlsContainer.appendChild(newSheetUrl);
+                
+                // إضافة حدث لإزالة الحقل
+                newSheetUrl.querySelector('.remove-btn').addEventListener('click', function() {
+                    sheetUrlsContainer.removeChild(newSheetUrl);
+                });
+            });
+            
+            // إضافة حدث لإزالة الحقول الموجودة
+            document.querySelectorAll('.remove-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    sheetUrlsContainer.removeChild(btn.parentElement);
+                });
+            });
+            
+            // إنشاء الصيغة
+            generateBtn.addEventListener('click', function() {
+                const sheetUrls = Array.from(document.querySelectorAll('.sheet-url-input'))
+                    .map(input => input.value.trim())
+                    .filter(url => url !== '');
+                
+                if (sheetUrls.length === 0) {
+                    alert('يرجى إدخال رابط ورقة جوجل واحدة على الأقل');
+                    return;
+                }
+                
+                const query = queryTextarea.value.trim();
+                
+                // بناء الصيغة
+                let formula = '=QUERY({';
+                
+                // إضافة استيراد من كل ورقة
+                sheetUrls.forEach((url, index) => {
+                    // استخراج معرف الجدول من الرابط
+                    let sheetId = '';
+                    const match = url.match(/\/d\/([a-zA-Z0-9-_]+)/);
+                    if (match && match[1]) {
+                        sheetId = match[1];
+                    } else {
+                        alert(رابط ورقة جوجل غير صحيح: ${url});
+                        return;
+                    }
+                    
+                    formula += IMPORTRANGE("${sheetId}", "A2:B");;
+                    
+                    if (index < sheetUrls.length - 1) {
+                        formula += ';';
+                    }
+                });
+                
+                formula += }, "${query}");
+                
+                // عرض الصيغة
+                formulaDiv.textContent = formula;
+                resultDiv.style.display = 'block';
+                
+                // التمرير إلى النتيجة
+                resultDiv.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
